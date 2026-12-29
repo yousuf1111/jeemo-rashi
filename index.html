@@ -50,6 +50,22 @@
   #copy.done { background: #1db954; }
   #again { background: #1c1c1e; color: #fff; border: 1px solid #2c2c2e; }
   .msg { text-align: center; color: #9a9a9a; font-size: 13px; min-height: 18px; margin-top: 10px; }
+  .styles-title { text-align: center; font-size: 20px; font-weight: 800; margin: 30px 0 4px; }
+  .styles-sub { text-align: center; color: #9a9a9a; font-size: 13px; margin-bottom: 16px; }
+  .card {
+    background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 14px;
+    padding: 12px 16px 18px; margin-bottom: 12px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card:active { border-color: #ff2e7e; }
+  .card .name { color: #ff2e7e; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .card .tap { float: right; color: #6e6e73; font-size: 12px; }
+  .card .preview {
+    font-size: 22px; line-height: 2.4; padding: 26px 0 10px;
+    word-break: break-word; white-space: pre-wrap;
+  }
+  .card.copied { border-color: #1db954; }
+  .card.copied .tap { color: #1db954; }
 </style>
 </head>
 <body>
@@ -71,6 +87,10 @@
     <button id="again">Naya style</button>
   </div>
   <div class="msg" id="msg"></div>
+
+  <div class="styles-title">Saare Styles</div>
+  <div class="styles-sub">Jo style pasand aaye, us par tap karo — copy ho jayega.</div>
+  <div id="styles"></div>
 </div>
 
 <script>
@@ -92,31 +112,90 @@
       levelNum = document.getElementById('level-num'),
       msg = document.getElementById('msg'),
       copyBtn = document.getElementById('copy'),
+      stylesBox = document.getElementById('styles'),
       seed = 1234567;
 
   function rand() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
   function pick(a) { return String.fromCharCode(a[Math.floor(rand() * a.length)]); }
 
-  function make(text, n) {
-    var saved = seed, out = '', ch, j;
-    for (ch of text) {
+  // counts(index, total) -> [upCount, midCount, downCount]
+  function make(text, counts, seedOffset) {
+    var saved = seed, out = '', chars = Array.from(text), idx = 0, ch, c, j;
+    seed = (seed + (seedOffset || 0) * 7919) % 2147483648;
+    for (ch of chars) {
       out += ch;
-      if (ch === ' ' || ch === '\n' || ch === '\t') continue;
-      for (j = 0; j < n; j++) out += pick(up);
-      for (j = 0; j < Math.max(n > 0 ? 1 : 0, Math.round(n / 4)); j++) out += pick(mid);
-      for (j = 0; j < n; j++) out += pick(down);
+      if (ch === ' ' || ch === '\n' || ch === '\t') { idx++; continue; }
+      c = counts(idx, chars.length);
+      for (j = 0; j < c[0]; j++) out += pick(up);
+      for (j = 0; j < c[1]; j++) out += pick(mid);
+      for (j = 0; j < c[2]; j++) out += pick(down);
+      idx++;
     }
     seed = saved;
     return out;
   }
+  function mix(n) {
+    return function () { return [n, Math.max(n > 0 ? 1 : 0, Math.round(n / 4)), n]; };
+  }
+
+  var STYLES = [
+    { name: 'Style 1 · Halka mix',    counts: mix(3) },
+    { name: 'Style 2 · Medium mix',   counts: mix(8) },
+    { name: 'Style 3 · Bhari mix',    counts: function () { return mix(Number(level.value))(); } },
+    { name: 'Style 4 · Full pagal',   counts: mix(50) },
+    { name: 'Style 5 · Sirf upar',    counts: function () { return [14, 0, 0]; } },
+    { name: 'Style 6 · Sirf neeche',  counts: function () { return [0, 0, 14]; } },
+    { name: 'Style 7 · Beech wala',   counts: function () { return [2, 3, 2]; } },
+    { name: 'Style 8 · Upar-neeche',  counts: function () { return [11, 0, 11]; } },
+    { name: 'Style 9 · Wave',         counts: function (i) { var n = i % 2 ? 16 : 2; return [n, 1, n]; } },
+    { name: 'Style 10 · Badhta hua',  counts: function (i, t) { var n = Math.round(1 + 22 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
+    { name: 'Style 11 · Ghatta hua',  counts: function (i, t) { var n = Math.round(23 - 22 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
+    { name: 'Style 12 · Ek bhari ek saaf', counts: function (i) { var n = i % 2 ? 0 : 18; return [n, n ? 2 : 0, n]; } }
+  ];
 
   function clean(text) {
     return text.normalize('NFC').replace(/[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g, '');
   }
 
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { msg.textContent = 'Copy nahi hua, text select karke copy karo.'; });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { msg.textContent = 'Copy nahi hua, text select karke copy karo.'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function renderStyles() {
+    var text = normal.value || 'Jeemo×Rashi';
+    stylesBox.innerHTML = '';
+    STYLES.forEach(function (style, s) {
+      var styled = make(text, style.counts, s + 1);
+      var card = document.createElement('div');
+      card.className = 'card';
+      var name = document.createElement('span'); name.className = 'name'; name.textContent = style.name;
+      var tap = document.createElement('span'); tap.className = 'tap'; tap.textContent = 'tap = copy';
+      var preview = document.createElement('div'); preview.className = 'preview'; preview.textContent = styled;
+      card.appendChild(name); card.appendChild(tap); card.appendChild(preview);
+      card.addEventListener('click', function () {
+        copyText(styled, function () {
+          card.classList.add('copied');
+          tap.textContent = 'Copy ho gaya ✓';
+          msg.textContent = style.name + ' copy ho gaya. Ab kahin bhi paste kar do.';
+          setTimeout(function () { card.classList.remove('copied'); tap.textContent = 'tap = copy'; }, 2000);
+        });
+      });
+      stylesBox.appendChild(card);
+    });
+  }
+
   function render() {
     levelNum.textContent = level.value + '/50';
-    output.value = make(normal.value, Number(level.value));
+    output.value = make(normal.value, mix(Number(level.value)), 0);
+    renderStyles();
   }
 
   normal.addEventListener('input', function () { msg.textContent = ''; render(); });
@@ -124,6 +203,7 @@
   output.addEventListener('input', function () {
     normal.value = clean(output.value);
     levelNum.textContent = level.value + '/50';
+    renderStyles();
   });
   document.getElementById('again').addEventListener('click', function () {
     seed = Math.floor(Math.random() * 1000000000) + 1;
@@ -131,7 +211,7 @@
     render();
   });
   copyBtn.addEventListener('click', function () {
-    function done() {
+    copyText(output.value, function () {
       copyBtn.textContent = 'Copy ho gaya ✓';
       copyBtn.classList.add('done');
       msg.textContent = 'Ab kahin bhi paste kar do.';
@@ -139,17 +219,7 @@
         copyBtn.textContent = 'Copy karo';
         copyBtn.classList.remove('done');
       }, 2000);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(output.value).then(done, function () {
-        output.select();
-        msg.textContent = 'Text select ho gaya hai, copy kar lo.';
-      });
-    } else {
-      output.select();
-      try { document.execCommand('copy'); done(); }
-      catch (e) { msg.textContent = 'Text select ho gaya hai, copy kar lo.'; }
-    }
+    });
   });
 
   render();
