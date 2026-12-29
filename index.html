@@ -148,9 +148,11 @@
     seed = saved;
     return out;
   }
-  function unkeWala() {
+  function unkeWala(i) {
     var L = Number(level.value);
-    return [Math.floor(rand() * (L + 1)), 1, Math.floor(rand() * (L + 1))];
+    var heavy = Math.floor(L / 2 + rand() * (L / 2 + 1));
+    var light = Math.floor(rand() * (L / 5 + 1));
+    return i % 2 ? [light, 1, heavy] : [heavy, 1, light];
   }
   function mix(n) {
     n = Math.min(Math.round(n * 0.15), 15); return function () { return [n, n > 0 ? 1 : 0, n]; };
