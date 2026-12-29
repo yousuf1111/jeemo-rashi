@@ -122,16 +122,22 @@
   function pick(a) { return String.fromCharCode(a[Math.floor(rand() * a.length)]); }
 
   // counts(index, total) -> [upCount, midCount, downCount]
-  function make(text, counts, seedOffset, sets) {
+  function make(text, counts, seedOffset, sets, sameSeq) {
     var saved = seed, out = '', chars = Array.from(text), idx = 0, ch, c, j;
     seed = (seed + (seedOffset || 0) * 7919) % 2147483648;
+    var seqUp = [], seqMid = [], seqDown = [], k;
+    if (sameSeq) {
+      for (k = 0; k < 120; k++) seqUp.push(pick(sets ? sets[0] : up));
+      for (k = 0; k < 40; k++) seqMid.push(pick(mid));
+      for (k = 0; k < 120; k++) seqDown.push(pick(sets ? sets[1] : down));
+    }
     for (ch of chars) {
       out += ch;
       if (ch === ' ' || ch === '\n' || ch === '\t') { idx++; continue; }
       c = counts(idx, chars.length);
-      for (j = 0; j < c[0]; j++) out += pick(sets ? sets[0] : up);
-      for (j = 0; j < c[1]; j++) out += pick(mid);
-      for (j = 0; j < c[2]; j++) out += pick(sets ? sets[1] : down);
+      for (j = 0; j < c[0]; j++) out += sameSeq ? seqUp[j] : pick(sets ? sets[0] : up);
+      for (j = 0; j < c[1]; j++) out += sameSeq ? seqMid[j] : pick(mid);
+      for (j = 0; j < c[2]; j++) out += sameSeq ? seqDown[j] : pick(sets ? sets[1] : down);
       idx++;
     }
     seed = saved;
@@ -142,22 +148,22 @@
   }
 
   var STYLES = [
-    { name: 'Mast patla ★', counts: function () { return [24, 3, 24]; } },
-    { name: 'Style 1 · Halka mix',    counts: mix(3) },
-    { name: 'Style 2 · Medium mix',   counts: mix(8) },
-    { name: 'Style 3 · Bhari mix',    counts: function () { return mix(Number(level.value))(); } },
-    { name: 'Style 4 · Full pagal',   counts: mix(80) },
-    { name: 'Style 5 · Sirf upar',    counts: function () { return [14, 0, 0]; } },
-    { name: 'Style 6 · Sirf neeche',  counts: function () { return [0, 0, 14]; } },
-    { name: 'Style 7 · Beech wala',   counts: function () { return [2, 3, 2]; } },
-    { name: 'Style 8 · Upar-neeche',  counts: function () { return [11, 0, 11]; } },
+    { name: 'Mast patla ★', same: true, counts: function () { return [24, 3, 24]; } },
+    { name: 'Style 1 · Halka mix', same: true,    counts: mix(3) },
+    { name: 'Style 2 · Medium mix', same: true,   counts: mix(8) },
+    { name: 'Style 3 · Bhari mix', same: true,    counts: function () { return mix(Number(level.value))(); } },
+    { name: 'Style 4 · Full pagal', same: true,   counts: mix(80) },
+    { name: 'Style 5 · Sirf upar', same: true,    counts: function () { return [14, 0, 0]; } },
+    { name: 'Style 6 · Sirf neeche', same: true,  counts: function () { return [0, 0, 14]; } },
+    { name: 'Style 7 · Beech wala', same: true,   counts: function () { return [2, 3, 2]; } },
+    { name: 'Style 8 · Upar-neeche', same: true,  counts: function () { return [11, 0, 11]; } },
     { name: 'Style 9 · Wave',         counts: function (i) { var n = i % 2 ? 16 : 2; return [n, 1, n]; } },
     { name: 'Style 10 · Badhta hua',  counts: function (i, t) { var n = Math.round(1 + 22 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
     { name: 'Style 11 · Ghatta hua',  counts: function (i, t) { var n = Math.round(23 - 22 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
     { name: 'Style 12 · Ek bhari ek saaf', counts: function (i) { var n = i % 2 ? 0 : 18; return [n, n ? 2 : 0, n]; } },
-    { name: 'Style 13 · Lamba patla', counts: function () { return [34, 0, 34]; }, thin: true },
-    { name: 'Style 14 · Bahut lamba', counts: function () { return [65, 2, 65]; } },
-    { name: 'Style 15 · Patla halka', counts: function () { return [9, 0, 9]; }, thin: true },
+    { name: 'Style 13 · Lamba patla', same: true, counts: function () { return [34, 0, 34]; }, thin: true },
+    { name: 'Style 14 · Bahut lamba', same: true, counts: function () { return [65, 2, 65]; } },
+    { name: 'Style 15 · Patla halka', same: true, counts: function () { return [9, 0, 9]; }, thin: true },
     { name: 'Style 16 · Lamba wave', counts: function (i) { var n = i % 2 ? 44 : 5; return [n, 0, n]; }, thin: true }
   ];
 
@@ -181,7 +187,7 @@
     var text = normal.value || 'Jeemo×Rashi';
     stylesBox.innerHTML = '';
     STYLES.forEach(function (style, s) {
-      var styled = make(text, style.counts, s + 1, style.thin ? [thinUp, thinDown] : null);
+      var styled = make(text, style.counts, s + 1, style.thin ? [thinUp, thinDown] : null, style.same);
       var card = document.createElement('div');
       card.className = 'card';
       var name = document.createElement('span'); name.className = 'name'; name.textContent = style.name;
@@ -202,7 +208,7 @@
 
   function render() {
     levelNum.textContent = level.value + '/100';
-    output.value = make(normal.value, mix(Number(level.value)), 0);
+    output.value = make(normal.value, mix(Number(level.value)), 0, null, true);
     renderStyles();
   }
 
