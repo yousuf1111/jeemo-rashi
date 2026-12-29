@@ -208,7 +208,8 @@
 
   function render() {
     levelNum.textContent = level.value + '/100';
-    output.value = make(normal.value, mix(Number(level.value)), 0, null, false);
+    var lv = Number(level.value) / 100;
+    output.value = make(normal.value, function () { return [Math.round(16 * lv), 0, Math.round(18 * lv)]; }, 0, [thinUp, thinDown], false);
     renderStyles();
   }
 
