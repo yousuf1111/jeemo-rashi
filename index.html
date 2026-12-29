@@ -95,7 +95,7 @@
 
 <script>
 (function () {
-  var up = [], mid = [0x0315,0x031b,0x0353,0x0354,0x0355,0x0356,0x0359,0x035a], down = [];
+  var up = [], mid = [0x0334,0x0335,0x0336,0x0337,0x0338], down = [];
   var i;
   for (i = 0x0300; i <= 0x0314; i++) up.push(i);
   for (i = 0x033d; i <= 0x0344; i++) up.push(i);
@@ -133,7 +133,7 @@
     }
     for (ch of chars) {
       out += ch;
-      if (ch === ' ' || ch === '\n' || ch === '\t') { idx++; continue; }
+      if (ch === '\n' || ch === '\t') { idx++; continue; }
       c = counts(idx, chars.length); c = [Math.min(c[0],22), Math.min(c[1],2), Math.min(c[2],22)];
       for (j = 0; j < c[0]; j++) out += sameSeq ? seqUp[j] : pick(sets ? sets[0] : up);
       for (j = 0; j < c[1]; j++) out += sameSeq ? seqMid[j] : pick(mid);
@@ -161,7 +161,7 @@
     { name: 'Style 10 · Badhta hua',  counts: function (i, t) { var n = Math.round(1 + 12 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
     { name: 'Style 11 · Ghatta hua',  counts: function (i, t) { var n = Math.round(13 - 12 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
     { name: 'Style 12 · Ek bhari ek saaf', counts: function (i) { var n = i % 2 ? 0 : 11; return [n, n ? 1 : 0, n]; } },
-    { name: 'Style 13 · Lamba patla', counts: function () { return [16, 0, 18]; }, thin: true },
+    { name: 'Style 13 · Lamba patla', counts: function () { return [14, 1, 22]; } },
     { name: 'Style 14 · Bahut lamba', counts: function () { return [20, 1, 22]; } },
     { name: 'Style 15 · Patla halka', counts: function () { return [5, 0, 6]; }, thin: true },
     { name: 'Style 16 · Lamba wave', counts: function (i) { var n = i % 2 ? 18 : 2; return [n, 0, n]; }, thin: true }
@@ -209,7 +209,7 @@
   function render() {
     levelNum.textContent = level.value + '/100';
     var lv = Number(level.value) / 100;
-    output.value = make(normal.value, function () { return [Math.round(16 * lv), 0, Math.round(18 * lv)]; }, 0, [thinUp, thinDown], false);
+    output.value = make(normal.value, function () { return [Math.round(14 * lv), lv > 0 ? 1 : 0, Math.round(22 * lv)]; }, 0, null, false);
     renderStyles();
   }
 
