@@ -106,6 +106,11 @@
   for (i = 0x0316; i <= 0x0333; i++) down.push(i);
   down.push(0x0339, 0x033a, 0x033b, 0x033c, 0x0345, 0x0347, 0x0348, 0x0349, 0x034d, 0x034e);
 
+  var simpleUp = [], simpleDown = [];
+  for (i = 0x0300; i <= 0x0314; i++) simpleUp.push(i);
+  for (i = 0x033d; i <= 0x0344; i++) simpleUp.push(i);
+  simpleUp.push(0x0346);
+  for (i = 0x0316; i <= 0x0333; i++) simpleDown.push(i);
   var thinUp = [0x030d,0x030e,0x030f,0x0310,0x0312,0x0313,0x0314,0x033d,0x0340,0x0341,0x0357,0x035b];
   var thinDown = [0x0316,0x0317,0x0318,0x0319,0x031c,0x031d,0x031e,0x031f,0x0320,0x0323,0x0324,0x0325,0x0326,0x0331,0x0332,0x0333];
 
@@ -165,7 +170,7 @@
     { name: 'Style 10 · Badhta hua',  counts: function (i, t) { var n = Math.round(1 + 12 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
     { name: 'Style 11 · Ghatta hua',  counts: function (i, t) { var n = Math.round(13 - 12 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
     { name: 'Style 12 · Ek bhari ek saaf', counts: function (i) { var n = i % 2 ? 0 : 11; return [n, n ? 1 : 0, n]; } },
-    { name: 'Style 13 · Lamba patla', counts: unkeWala },
+    { name: 'Style 13 · Lamba patla', counts: unkeWala, simple: true },
     { name: 'Style 14 · Bahut lamba', counts: function () { return [20, 1, 22]; } },
     { name: 'Style 15 · Patla halka', counts: function () { return [5, 0, 6]; }, thin: true },
     { name: 'Style 16 · Lamba wave', counts: function (i) { var n = i % 2 ? 18 : 2; return [n, 0, n]; }, thin: true }
@@ -191,7 +196,7 @@
     var text = normal.value || 'Jeemo×Rashi';
     stylesBox.innerHTML = '';
     STYLES.forEach(function (style, s) {
-      var styled = make(text, style.counts, s + 1, style.thin ? [thinUp, thinDown] : null, false);
+      var styled = make(text, style.counts, s + 1, style.simple ? [simpleUp, simpleDown] : (style.thin ? [thinUp, thinDown] : null), false);
       var card = document.createElement('div');
       card.className = 'card';
       var name = document.createElement('span'); name.className = 'name'; name.textContent = style.name;
@@ -212,7 +217,7 @@
 
   function render() {
     levelNum.textContent = level.value + '/50';
-    output.value = make(normal.value, unkeWala, 0, null, false);
+    output.value = make(normal.value, unkeWala, 0, [simpleUp, simpleDown], false);
     renderStyles();
   }
 
