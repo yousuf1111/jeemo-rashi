@@ -36,7 +36,7 @@
   }
   textarea:focus { border-color: #ff2e7e; }
   textarea::placeholder { color: #6e6e73; }
-  #output { margin-top: 14px; padding-top: 44px; padding-bottom: 44px; }
+  #output { margin-top: 14px; padding-top: 44px; padding-bottom: 44px; font-weight: 300; letter-spacing: 3px; }
   .slider-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
   .slider-row label { font-size: 14px; color: #d1d1d6; white-space: nowrap; }
   .slider-row b { min-width: 58px; text-align: right; font-size: 14px; }
@@ -61,7 +61,7 @@
   .card .name { color: #ff2e7e; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
   .card .tap { float: right; color: #6e6e73; font-size: 12px; }
   .card .preview {
-    font-size: 22px; font-weight: 300; line-height: 2.6; padding: 44px 0 26px;
+    font-size: 22px; font-weight: 300; letter-spacing: 3px; line-height: 2.6; padding: 44px 0 26px;
     word-break: break-word; white-space: pre-wrap;
   }
   .card.copied { border-color: #1db954; }
@@ -78,8 +78,8 @@
 
   <div class="slider-row">
     <label for="level">Craziness Level:</label>
-    <input id="level" type="range" min="0" max="100" step="1" value="24">
-    <b id="level-num">24/100</b>
+    <input id="level" type="range" min="0" max="100" step="1" value="100">
+    <b id="level-num">100/100</b>
   </div>
 
   <div class="btns">
@@ -95,7 +95,7 @@
 
 <script>
 (function () {
-  var up = [], mid = [0x0315,0x031b,0x0334,0x0335,0x0336,0x0337,0x0338,0x034f,0x0353,0x0354,0x0355,0x0356,0x0359,0x035a,0x035c,0x035d,0x035e,0x035f,0x0360,0x0362], down = [];
+  var up = [], mid = [0x0315,0x031b,0x0353,0x0354,0x0355,0x0356,0x0359,0x035a], down = [];
   var i;
   for (i = 0x0300; i <= 0x0314; i++) up.push(i);
   for (i = 0x033d; i <= 0x0344; i++) up.push(i);
@@ -134,7 +134,7 @@
     for (ch of chars) {
       out += ch;
       if (ch === ' ' || ch === '\n' || ch === '\t') { idx++; continue; }
-      c = counts(idx, chars.length);
+      c = counts(idx, chars.length); c = [Math.min(c[0],22), Math.min(c[1],2), Math.min(c[2],22)];
       for (j = 0; j < c[0]; j++) out += sameSeq ? seqUp[j] : pick(sets ? sets[0] : up);
       for (j = 0; j < c[1]; j++) out += sameSeq ? seqMid[j] : pick(mid);
       for (j = 0; j < c[2]; j++) out += sameSeq ? seqDown[j] : pick(sets ? sets[1] : down);
@@ -144,27 +144,27 @@
     return out;
   }
   function mix(n) {
-    return function () { return [n, Math.max(n > 0 ? 1 : 0, Math.round(n / 4)), n]; };
+    n = Math.min(Math.round(n * 0.15), 15); return function () { return [n, n > 0 ? 1 : 0, n]; };
   }
 
   var STYLES = [
-    { name: 'Mast patla ★', counts: function () { return [24, 3, 24]; } },
-    { name: 'Style 1 · Halka mix',    counts: mix(3) },
-    { name: 'Style 2 · Medium mix',   counts: mix(8) },
+    { name: 'Mast patla ★', counts: function () { return [11, 1, 13]; } },
+    { name: 'Style 1 · Halka mix',    counts: mix(2) },
+    { name: 'Style 2 · Medium mix',   counts: mix(5) },
     { name: 'Style 3 · Bhari mix',    counts: function () { return mix(Number(level.value))(); } },
-    { name: 'Style 4 · Full pagal',   counts: mix(80) },
-    { name: 'Style 5 · Sirf upar',    counts: function () { return [14, 0, 0]; } },
-    { name: 'Style 6 · Sirf neeche',  counts: function () { return [0, 0, 14]; } },
-    { name: 'Style 7 · Beech wala',   counts: function () { return [2, 3, 2]; } },
-    { name: 'Style 8 · Upar-neeche',  counts: function () { return [11, 0, 11]; } },
-    { name: 'Style 9 · Wave',         counts: function (i) { var n = i % 2 ? 16 : 2; return [n, 1, n]; } },
-    { name: 'Style 10 · Badhta hua',  counts: function (i, t) { var n = Math.round(1 + 22 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
-    { name: 'Style 11 · Ghatta hua',  counts: function (i, t) { var n = Math.round(23 - 22 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
-    { name: 'Style 12 · Ek bhari ek saaf', counts: function (i) { var n = i % 2 ? 0 : 18; return [n, n ? 2 : 0, n]; } },
-    { name: 'Style 13 · Lamba patla', counts: function () { return [34, 0, 34]; }, thin: true },
-    { name: 'Style 14 · Bahut lamba', counts: function () { return [65, 2, 65]; } },
-    { name: 'Style 15 · Patla halka', counts: function () { return [9, 0, 9]; }, thin: true },
-    { name: 'Style 16 · Lamba wave', counts: function (i) { var n = i % 2 ? 44 : 5; return [n, 0, n]; }, thin: true }
+    { name: 'Style 4 · Full pagal',   counts: mix(15) },
+    { name: 'Style 5 · Sirf upar',    counts: function () { return [10, 0, 0]; } },
+    { name: 'Style 6 · Sirf neeche',  counts: function () { return [0, 0, 12]; } },
+    { name: 'Style 7 · Beech wala',   counts: function () { return [1, 2, 1]; } },
+    { name: 'Style 8 · Upar-neeche',  counts: function () { return [7, 0, 8]; } },
+    { name: 'Style 9 · Wave',         counts: function (i) { var n = i % 2 ? 10 : 1; return [n, 1, n]; } },
+    { name: 'Style 10 · Badhta hua',  counts: function (i, t) { var n = Math.round(1 + 12 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
+    { name: 'Style 11 · Ghatta hua',  counts: function (i, t) { var n = Math.round(13 - 12 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
+    { name: 'Style 12 · Ek bhari ek saaf', counts: function (i) { var n = i % 2 ? 0 : 11; return [n, n ? 1 : 0, n]; } },
+    { name: 'Style 13 · Lamba patla', counts: function () { return [16, 0, 18]; }, thin: true },
+    { name: 'Style 14 · Bahut lamba', counts: function () { return [20, 1, 22]; } },
+    { name: 'Style 15 · Patla halka', counts: function () { return [5, 0, 6]; }, thin: true },
+    { name: 'Style 16 · Lamba wave', counts: function (i) { var n = i % 2 ? 18 : 2; return [n, 0, n]; }, thin: true }
   ];
 
   function clean(text) {
