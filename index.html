@@ -78,8 +78,8 @@
 
   <div class="slider-row">
     <label for="level">Craziness Level:</label>
-    <input id="level" type="range" min="0" max="100" step="1" value="100">
-    <b id="level-num">100/100</b>
+    <input id="level" type="range" min="0" max="50" step="1" value="50">
+    <b id="level-num">50/50</b>
   </div>
 
   <div class="btns">
@@ -134,14 +134,18 @@
     for (ch of chars) {
       out += ch;
       if (ch === '\n' || ch === '\t') { idx++; continue; }
-      c = counts(idx, chars.length); c = [Math.min(c[0],22), Math.min(c[1],2), Math.min(c[2],22)];
-      for (j = 0; j < c[0]; j++) out += sameSeq ? seqUp[j] : pick(sets ? sets[0] : up);
+      c = counts(idx, chars.length); c = [Math.min(c[0],60), Math.min(c[1],2), Math.min(c[2],60)];
       for (j = 0; j < c[1]; j++) out += sameSeq ? seqMid[j] : pick(mid);
+      for (j = 0; j < c[0]; j++) out += sameSeq ? seqUp[j] : pick(sets ? sets[0] : up);
       for (j = 0; j < c[2]; j++) out += sameSeq ? seqDown[j] : pick(sets ? sets[1] : down);
       idx++;
     }
     seed = saved;
     return out;
+  }
+  function unkeWala() {
+    var L = Number(level.value);
+    return [Math.floor(rand() * (L + 1)), 1, Math.floor(rand() * (L + 1))];
   }
   function mix(n) {
     n = Math.min(Math.round(n * 0.15), 15); return function () { return [n, n > 0 ? 1 : 0, n]; };
@@ -161,7 +165,7 @@
     { name: 'Style 10 · Badhta hua',  counts: function (i, t) { var n = Math.round(1 + 12 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
     { name: 'Style 11 · Ghatta hua',  counts: function (i, t) { var n = Math.round(13 - 12 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
     { name: 'Style 12 · Ek bhari ek saaf', counts: function (i) { var n = i % 2 ? 0 : 11; return [n, n ? 1 : 0, n]; } },
-    { name: 'Style 13 · Lamba patla', counts: function () { return [14, 1, 22]; } },
+    { name: 'Style 13 · Lamba patla', counts: unkeWala },
     { name: 'Style 14 · Bahut lamba', counts: function () { return [20, 1, 22]; } },
     { name: 'Style 15 · Patla halka', counts: function () { return [5, 0, 6]; }, thin: true },
     { name: 'Style 16 · Lamba wave', counts: function (i) { var n = i % 2 ? 18 : 2; return [n, 0, n]; }, thin: true }
@@ -207,9 +211,8 @@
   }
 
   function render() {
-    levelNum.textContent = level.value + '/100';
-    var lv = Number(level.value) / 100;
-    output.value = make(normal.value, function () { return [Math.round(14 * lv), lv > 0 ? 1 : 0, Math.round(22 * lv)]; }, 0, null, false);
+    levelNum.textContent = level.value + '/50';
+    output.value = make(normal.value, unkeWala, 0, null, false);
     renderStyles();
   }
 
@@ -217,7 +220,7 @@
   level.addEventListener('input', render);
   output.addEventListener('input', function () {
     normal.value = clean(output.value);
-    levelNum.textContent = level.value + '/100';
+    levelNum.textContent = level.value + '/50';
     renderStyles();
   });
   document.getElementById('again').addEventListener('click', function () {
