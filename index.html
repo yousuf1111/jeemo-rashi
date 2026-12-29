@@ -36,7 +36,7 @@
   }
   textarea:focus { border-color: #ff2e7e; }
   textarea::placeholder { color: #6e6e73; }
-  #zalgo { margin-top: 14px; padding-top: 44px; padding-bottom: 44px; }
+  #output { margin-top: 14px; padding-top: 44px; padding-bottom: 44px; }
   .slider-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
   .slider-row label { font-size: 14px; color: #d1d1d6; white-space: nowrap; }
   .slider-row b { min-width: 58px; text-align: right; font-size: 14px; }
@@ -57,8 +57,8 @@
   <h1>Jeemo<span class="x">×</span>Rashi</h1>
   <div class="sub">Naam likho, level set karo, copy karke kahin bhi paste karo.</div>
 
-  <textarea id="normal" placeholder="Normal text goes here...">Jeemo×Rashi</textarea>
-  <textarea id="zalgo" placeholder="Or Zalgo text goes here..."></textarea>
+  <textarea id="normal" placeholder="Naam yahan likho...">Jeemo×Rashi</textarea>
+  <textarea id="output" placeholder="Bana hua naam yahan aayega..."></textarea>
 
   <div class="slider-row">
     <label for="level">Craziness Level:</label>
@@ -67,7 +67,7 @@
   </div>
 
   <div class="btns">
-    <button id="copy">Copy Zalgo Text</button>
+    <button id="copy">Copy karo</button>
     <button id="again">Naya style</button>
   </div>
   <div class="msg" id="msg"></div>
@@ -87,7 +87,7 @@
   down.push(0x0339, 0x033a, 0x033b, 0x033c, 0x0345, 0x0347, 0x0348, 0x0349, 0x034d, 0x034e);
 
   var normal = document.getElementById('normal'),
-      zalgo = document.getElementById('zalgo'),
+      output = document.getElementById('output'),
       level = document.getElementById('level'),
       levelNum = document.getElementById('level-num'),
       msg = document.getElementById('msg'),
@@ -116,13 +116,13 @@
 
   function render() {
     levelNum.textContent = level.value + '/50';
-    zalgo.value = make(normal.value, Number(level.value));
+    output.value = make(normal.value, Number(level.value));
   }
 
   normal.addEventListener('input', function () { msg.textContent = ''; render(); });
   level.addEventListener('input', render);
-  zalgo.addEventListener('input', function () {
-    normal.value = clean(zalgo.value);
+  output.addEventListener('input', function () {
+    normal.value = clean(output.value);
     levelNum.textContent = level.value + '/50';
   });
   document.getElementById('again').addEventListener('click', function () {
@@ -136,17 +136,17 @@
       copyBtn.classList.add('done');
       msg.textContent = 'Ab kahin bhi paste kar do.';
       setTimeout(function () {
-        copyBtn.textContent = 'Copy Zalgo Text';
+        copyBtn.textContent = 'Copy karo';
         copyBtn.classList.remove('done');
       }, 2000);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(zalgo.value).then(done, function () {
-        zalgo.select();
+      navigator.clipboard.writeText(output.value).then(done, function () {
+        output.select();
         msg.textContent = 'Text select ho gaya hai, copy kar lo.';
       });
     } else {
-      zalgo.select();
+      output.select();
       try { document.execCommand('copy'); done(); }
       catch (e) { msg.textContent = 'Text select ho gaya hai, copy kar lo.'; }
     }
