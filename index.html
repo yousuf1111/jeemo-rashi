@@ -61,7 +61,7 @@
   .card .name { color: #ff2e7e; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
   .card .tap { float: right; color: #6e6e73; font-size: 12px; }
   .card .preview {
-    font-size: 22px; line-height: 2.4; padding: 26px 0 10px;
+    font-size: 22px; font-weight: 300; line-height: 2.6; padding: 44px 0 26px;
     word-break: break-word; white-space: pre-wrap;
   }
   .card.copied { border-color: #1db954; }
@@ -78,8 +78,8 @@
 
   <div class="slider-row">
     <label for="level">Craziness Level:</label>
-    <input id="level" type="range" min="0" max="50" step="1" value="40">
-    <b id="level-num">40/50</b>
+    <input id="level" type="range" min="0" max="100" step="1" value="40">
+    <b id="level-num">40/100</b>
   </div>
 
   <div class="btns">
@@ -106,6 +106,9 @@
   for (i = 0x0316; i <= 0x0333; i++) down.push(i);
   down.push(0x0339, 0x033a, 0x033b, 0x033c, 0x0345, 0x0347, 0x0348, 0x0349, 0x034d, 0x034e);
 
+  var thinUp = [0x030d,0x030e,0x030f,0x0310,0x0312,0x0313,0x0314,0x033d,0x0340,0x0341,0x0357,0x035b];
+  var thinDown = [0x0316,0x0317,0x0318,0x0319,0x031c,0x031d,0x031e,0x031f,0x0320,0x0323,0x0324,0x0325,0x0326,0x0331,0x0332,0x0333];
+
   var normal = document.getElementById('normal'),
       output = document.getElementById('output'),
       level = document.getElementById('level'),
@@ -119,16 +122,16 @@
   function pick(a) { return String.fromCharCode(a[Math.floor(rand() * a.length)]); }
 
   // counts(index, total) -> [upCount, midCount, downCount]
-  function make(text, counts, seedOffset) {
+  function make(text, counts, seedOffset, sets) {
     var saved = seed, out = '', chars = Array.from(text), idx = 0, ch, c, j;
     seed = (seed + (seedOffset || 0) * 7919) % 2147483648;
     for (ch of chars) {
       out += ch;
       if (ch === ' ' || ch === '\n' || ch === '\t') { idx++; continue; }
       c = counts(idx, chars.length);
-      for (j = 0; j < c[0]; j++) out += pick(up);
+      for (j = 0; j < c[0]; j++) out += pick(sets ? sets[0] : up);
       for (j = 0; j < c[1]; j++) out += pick(mid);
-      for (j = 0; j < c[2]; j++) out += pick(down);
+      for (j = 0; j < c[2]; j++) out += pick(sets ? sets[1] : down);
       idx++;
     }
     seed = saved;
@@ -142,7 +145,7 @@
     { name: 'Style 1 · Halka mix',    counts: mix(3) },
     { name: 'Style 2 · Medium mix',   counts: mix(8) },
     { name: 'Style 3 · Bhari mix',    counts: function () { return mix(Number(level.value))(); } },
-    { name: 'Style 4 · Full pagal',   counts: mix(50) },
+    { name: 'Style 4 · Full pagal',   counts: mix(80) },
     { name: 'Style 5 · Sirf upar',    counts: function () { return [14, 0, 0]; } },
     { name: 'Style 6 · Sirf neeche',  counts: function () { return [0, 0, 14]; } },
     { name: 'Style 7 · Beech wala',   counts: function () { return [2, 3, 2]; } },
@@ -150,7 +153,11 @@
     { name: 'Style 9 · Wave',         counts: function (i) { var n = i % 2 ? 16 : 2; return [n, 1, n]; } },
     { name: 'Style 10 · Badhta hua',  counts: function (i, t) { var n = Math.round(1 + 22 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
     { name: 'Style 11 · Ghatta hua',  counts: function (i, t) { var n = Math.round(23 - 22 * (t > 1 ? i / (t - 1) : 0)); return [n, 1, n]; } },
-    { name: 'Style 12 · Ek bhari ek saaf', counts: function (i) { var n = i % 2 ? 0 : 18; return [n, n ? 2 : 0, n]; } }
+    { name: 'Style 12 · Ek bhari ek saaf', counts: function (i) { var n = i % 2 ? 0 : 18; return [n, n ? 2 : 0, n]; } },
+    { name: 'Style 13 · Lamba patla', counts: function () { return [34, 0, 34]; }, thin: true },
+    { name: 'Style 14 · Bahut lamba', counts: function () { return [65, 2, 65]; } },
+    { name: 'Style 15 · Patla halka', counts: function () { return [9, 0, 9]; }, thin: true },
+    { name: 'Style 16 · Lamba wave', counts: function (i) { var n = i % 2 ? 44 : 5; return [n, 0, n]; }, thin: true }
   ];
 
   function clean(text) {
@@ -173,7 +180,7 @@
     var text = normal.value || 'Jeemo×Rashi';
     stylesBox.innerHTML = '';
     STYLES.forEach(function (style, s) {
-      var styled = make(text, style.counts, s + 1);
+      var styled = make(text, style.counts, s + 1, style.thin ? [thinUp, thinDown] : null);
       var card = document.createElement('div');
       card.className = 'card';
       var name = document.createElement('span'); name.className = 'name'; name.textContent = style.name;
@@ -193,7 +200,7 @@
   }
 
   function render() {
-    levelNum.textContent = level.value + '/50';
+    levelNum.textContent = level.value + '/100';
     output.value = make(normal.value, mix(Number(level.value)), 0);
     renderStyles();
   }
@@ -202,7 +209,7 @@
   level.addEventListener('input', render);
   output.addEventListener('input', function () {
     normal.value = clean(output.value);
-    levelNum.textContent = level.value + '/50';
+    levelNum.textContent = level.value + '/100';
     renderStyles();
   });
   document.getElementById('again').addEventListener('click', function () {
