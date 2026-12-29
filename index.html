@@ -78,8 +78,8 @@
 
   <div class="slider-row">
     <label for="level">Craziness Level:</label>
-    <input id="level" type="range" min="0" max="100" step="1" value="40">
-    <b id="level-num">40/100</b>
+    <input id="level" type="range" min="0" max="100" step="1" value="24">
+    <b id="level-num">24/100</b>
   </div>
 
   <div class="btns">
@@ -142,6 +142,7 @@
   }
 
   var STYLES = [
+    { name: 'Mast patla ★', counts: function () { return [24, 3, 24]; } },
     { name: 'Style 1 · Halka mix',    counts: mix(3) },
     { name: 'Style 2 · Medium mix',   counts: mix(8) },
     { name: 'Style 3 · Bhari mix',    counts: function () { return mix(Number(level.value))(); } },
