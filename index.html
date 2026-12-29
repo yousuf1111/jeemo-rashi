@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeemo×Rashi</title>
+<meta name="description" content="Naam likho, level set karo, copy karke kahin bhi paste karo.">
+<meta property="og:title" content="Jeemo×Rashi">
+<meta property="og:description" content="Naam likho, level set karo, copy karke kahin bhi paste karo.">
+<meta property="og:site_name" content="Jeemo×Rashi">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Jeemo×Rashi">
+<meta name="twitter:description" content="Naam likho, level set karo, copy karke kahin bhi paste karo.">
+<meta name="theme-color" content="#000000">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #000; color: #fff; min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 28px 16px 40px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 {
+    text-align: center; font-size: clamp(34px, 9vw, 54px); font-weight: 800;
+    letter-spacing: .5px; line-height: 1.1;
+    text-shadow: 0 0 18px rgba(255,255,255,.35);
+  }
+  h1 .x { color: #ff2e7e; }
+  .sub { text-align: center; color: #9a9a9a; font-size: 13px; margin: 8px 0 22px; }
+  textarea {
+    width: 100%; min-height: 150px; resize: vertical;
+    background: #1c1c1e; color: #fff; border: 1px solid #2c2c2e;
+    border-radius: 14px; padding: 16px; font-size: 20px; line-height: 1.9;
+    outline: none; font-family: inherit;
+  }
+  textarea:focus { border-color: #ff2e7e; }
+  textarea::placeholder { color: #6e6e73; }
+  #zalgo { margin-top: 14px; padding-top: 44px; padding-bottom: 44px; }
+  .slider-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+  .slider-row label { font-size: 14px; color: #d1d1d6; white-space: nowrap; }
+  .slider-row b { min-width: 58px; text-align: right; font-size: 14px; }
+  input[type=range] { flex: 1; accent-color: #4da3ff; height: 34px; }
+  .btns { display: flex; gap: 10px; margin-top: 14px; }
+  button {
+    flex: 1; padding: 15px; border-radius: 12px; border: none;
+    font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  #copy { background: #ff2e7e; color: #fff; }
+  #copy.done { background: #1db954; }
+  #again { background: #1c1c1e; color: #fff; border: 1px solid #2c2c2e; }
+  .msg { text-align: center; color: #9a9a9a; font-size: 13px; min-height: 18px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Jeemo<span class="x">×</span>Rashi</h1>
+  <div class="sub">Naam likho, level set karo, copy karke kahin bhi paste karo.</div>
+
+  <textarea id="normal" placeholder="Normal text goes here...">Jeemo×Rashi</textarea>
+  <textarea id="zalgo" placeholder="Or Zalgo text goes here..."></textarea>
+
+  <div class="slider-row">
+    <label for="level">Craziness Level:</label>
+    <input id="level" type="range" min="0" max="50" step="1" value="40">
+    <b id="level-num">40/50</b>
+  </div>
+
+  <div class="btns">
+    <button id="copy">Copy Zalgo Text</button>
+    <button id="again">Naya style</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<script>
+(function () {
+  var up = [], mid = [0x0315,0x031b,0x0334,0x0335,0x0336,0x0337,0x0338,0x034f,0x0353,0x0354,0x0355,0x0356,0x0359,0x035a,0x035c,0x035d,0x035e,0x035f,0x0360,0x0362], down = [];
+  var i;
+  for (i = 0x0300; i <= 0x0314; i++) up.push(i);
+  for (i = 0x033d; i <= 0x0344; i++) up.push(i);
+  for (i = 0x0346; i <= 0x034c; i++) up.push(i);
+  for (i = 0x0350; i <= 0x0352; i++) up.push(i);
+  up.push(0x0357, 0x035b);
+  for (i = 0x0363; i <= 0x036f; i++) up.push(i);
+  for (i = 0x0316; i <= 0x0333; i++) down.push(i);
+  down.push(0x0339, 0x033a, 0x033b, 0x033c, 0x0345, 0x0347, 0x0348, 0x0349, 0x034d, 0x034e);
+
+  var normal = document.getElementById('normal'),
+      zalgo = document.getElementById('zalgo'),
+      level = document.getElementById('level'),
+      levelNum = document.getElementById('level-num'),
+      msg = document.getElementById('msg'),
+      copyBtn = document.getElementById('copy'),
+      seed = 1234567;
+
+  function rand() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  function pick(a) { return String.fromCharCode(a[Math.floor(rand() * a.length)]); }
+
+  function make(text, n) {
+    var saved = seed, out = '', ch, j;
+    for (ch of text) {
+      out += ch;
+      if (ch === ' ' || ch === '\n' || ch === '\t') continue;
+      for (j = 0; j < n; j++) out += pick(up);
+      for (j = 0; j < Math.max(n > 0 ? 1 : 0, Math.round(n / 4)); j++) out += pick(mid);
+      for (j = 0; j < n; j++) out += pick(down);
+    }
+    seed = saved;
+    return out;
+  }
+
+  function clean(text) {
+    return text.normalize('NFC').replace(/[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g, '');
+  }
+
+  function render() {
+    levelNum.textContent = level.value + '/50';
+    zalgo.value = make(normal.value, Number(level.value));
+  }
+
+  normal.addEventListener('input', function () { msg.textContent = ''; render(); });
+  level.addEventListener('input', render);
+  zalgo.addEventListener('input', function () {
+    normal.value = clean(zalgo.value);
+    levelNum.textContent = level.value + '/50';
+  });
+  document.getElementById('again').addEventListener('click', function () {
+    seed = Math.floor(Math.random() * 1000000000) + 1;
+    msg.textContent = '';
+    render();
+  });
+  copyBtn.addEventListener('click', function () {
+    function done() {
+      copyBtn.textContent = 'Copy ho gaya ✓';
+      copyBtn.classList.add('done');
+      msg.textContent = 'Ab kahin bhi paste kar do.';
+      setTimeout(function () {
+        copyBtn.textContent = 'Copy Zalgo Text';
+        copyBtn.classList.remove('done');
+      }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(zalgo.value).then(done, function () {
+        zalgo.select();
+        msg.textContent = 'Text select ho gaya hai, copy kar lo.';
+      });
+    } else {
+      zalgo.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { msg.textContent = 'Text select ho gaya hai, copy kar lo.'; }
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
